@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b392b">
+<title>Bloom Coffee | QR Menu Demo</title>
+<style>
+:root{--brown:#573729;--cream:#fff8ef;--pink:#f5dce2;--gold:#c49a55;--muted:#806d62}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#573729,#8b6049);color:#fff8ef;padding:25px 18px 28px;border-radius:0 0 26px 26px}
+.brand{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#f3d9c3}
+h1{margin:8px 0 5px;font-family:Georgia,serif;font-size:32px}header p{margin:0;color:#f7e9dc;font-size:14px}
+main{max-width:720px;margin:auto;padding:18px 14px 110px}
+.tablebox{background:white;border:1px solid #ead9ca;border-radius:14px;padding:13px;margin-bottom:16px}
+label{font-weight:bold;font-size:13px;display:block;margin-bottom:7px}
+select{width:100%;padding:11px;border:1px solid #d9c5b5;border-radius:9px;background:#fffaf5;color:var(--brown);font-size:15px}
+h2{font-family:Georgia,serif;font-size:22px;margin:20px 2px 12px}
+.menu{display:grid;grid-template-columns:1fr;gap:12px}
+.item{background:#fff;border:1px solid #eaded3;border-radius:15px;padding:11px;display:flex;gap:12px;align-items:center}
+.pic{width:82px;height:82px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;font-size:38px;background:linear-gradient(145deg,#f5e2d4,#ead0bd)}
+.info{flex:1;min-width:0}.info h3{margin:0 0 5px;font-size:16px}.info p{margin:0;color:var(--muted);font-size:12px;line-height:1.35}.price{font-weight:bold;margin-top:7px}
+.controls{display:flex;align-items:center;gap:8px}.controls button{width:30px;height:30px;border:0;border-radius:50%;background:var(--pink);color:var(--brown);font-size:18px;font-weight:bold}.qty{min-width:14px;text-align:center;font-weight:bold}
+.cart{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ead9ca;padding:12px 15px;box-shadow:0 -4px 18px #57372912}
+.cartinner{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart small{display:block;color:var(--muted);margin-bottom:3px}.total{font-weight:bold;font-size:18px}
+.order{background:var(--brown);color:white;border:0;border-radius:11px;padding:13px 17px;font-weight:bold;font-size:14px}
+.note{font-size:12px;color:var(--muted);margin:12px 2px}
+</style>
+</head>
+<body>
+<header><div class="brand">Coffee • Good Mood</div><h1>Bloom Coffee</h1><p>Good coffee, good moments. Pilih favoritmu!</p></header>
+<main>
+ <div class="tablebox"><label for="table">Nomor meja</label><select id="table"><option value="">Pilih nomor meja</option><script>for(let i=1;i<=15;i++)document.write(`<option value="${i}">Meja ${i}</option>`)</script></select></div>
+ <h2>Menu Favorit</h2>
+ <div class="menu" id="menu"></div>
+ <p class="note">Demo QR Menu oleh Bloom Creative. Harga dan menu contoh dapat disesuaikan dengan coffee shop pelanggan.</p>
+</main>
+<div class="cart"><div class="cartinner"><div><small id="count">0 item dipilih</small><div class="total" id="total">Rp0</div></div><button class="order" onclick="checkout()">Pesan via WhatsApp</button></div></div>
+<script>
+const products=[
+ {id:1,name:"Americano",desc:"Espresso dengan air, ringan dan bold.",price:20000,emoji:"☕"},
+ {id:2,name:"Cappuccino",desc:"Espresso, susu steamed, dan foam lembut.",price:25000,emoji:"🥛"},
+ {id:3,name:"Cafe Latte",desc:"Kopi espresso dengan susu creamy.",price:27000,emoji:"☕"},
+ {id:4,name:"Matcha Latte",desc:"Matcha lembut berpadu susu.",price:28000,emoji:"🍵"},
+ {id:5,name:"Chocolate",desc:"Cokelat hangat yang rich dan creamy.",price:26000,emoji:"🍫"},
+ {id:6,name:"Croissant",desc:"Pastry renyah untuk teman ngopi.",price:22000,emoji:"🥐"}
+];
+const cart={};
+const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
+function render(){
+ document.getElementById("menu").innerHTML=products.map(p=>`<article class="item"><div class="pic">${p.emoji}</div><div class="info"><h3>${p.name}</h3><p>${p.desc}</p><div class="price">${rupiah(p.price)}</div></div><div class="controls"><button onclick="change(${p.id},-1)">−</button><span class="qty">${cart[p.id]||0}</span><button onclick="change(${p.id},1)">+</button></div></article>`).join("");
+ let qty=Object.values(cart).reduce((a,b)=>a+b,0),total=products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0);
+ document.getElementById("count").textContent=qty+" item dipilih";document.getElementById("total").textContent=rupiah(total);
+}
+function change(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);render()}
+function checkout(){
+ const table=document.getElementById("table").value;
+ const chosen=products.filter(p=>cart[p.id]>0);
+ if(!table){alert("Silakan pilih nomor meja terlebih dahulu.");return}
+ if(!chosen.length){alert("Silakan pilih menu terlebih dahulu.");return}
+ const total=chosen.reduce((s,p)=>s+p.price*cart[p.id],0);
+ let msg=`Halo, saya ingin memesan:%0A%0AMeja: ${table}%0A`;
+ chosen.forEach(p=>msg+=`%0A${p.name} x${cart[p.id]} = ${rupiah(p.price*cart[p.id])}`);
+ msg+=`%0A%0ATotal: ${rupiah(total)}%0A%0ATerima kasih.`;
+ const number=prompt("Masukkan nomor WhatsApp kasir (format 62..., tanpa +):");
+ if(number && /^\d{9,15}$/.test(number))window.open("https://wa.me/"+number+"?text="+msg,"_blank");
+ else if(number)alert("Nomor WhatsApp belum sesuai. Gunakan format 62xxxxxxxxxx.");
+}
+render();
+</script>
+</body></html>
